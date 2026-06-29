@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBXVault | Multi-Game Asset Distribution Hub</title>
+    <!-- Chart.js CDN for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f111a;
+            --bg-secondary: #161925;
+            --bg-card: #1f2336;
+            --accent-color: #00e676;
+            --accent-pulse: rgba(0, 230, 118, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --border-color: #2f364d;
+            --cod-color: #ff9800;
+            --pubg-color: #f44336;
+            --ff-color: #2196f3;
+            --bs-color: #e91e63;
+            --purple-points: #9c27b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            height: 70px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .vault-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .balance-badge {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .points-badge {
+            background: rgba(74, 14, 215, 0.1);
+            border: 1px solid var(--purple-points);
+            color: #171417;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* App Layout Container */
+        .app-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 70px);
+        }
+
+        /* Sidebar Menu Navigation */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        /* Main Workspace Display Views */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ================= DASHBOARD STYLES ================= */
+        .logic-flowcard {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .flow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .step-item {
+            background: rgba(15, 17, 26, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .step-item h4 {
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .step-item p {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .data-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .data-row { grid-template-columns: 1fr; }
+        }
+
+        .chart-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            height: 380px;
+        }
+
+        .activity-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feed-box {
+            flex: 1;
+            overflow-y: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .msg-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .amt-roblox { color: var(--accent-color); background: rgba(0, 230, 118, 0.08); }
+        .amt-cod { color: var(--cod-color); background: rgba(255, 152, 0, 0.08); }
+        .amt-pubg { color: var(--pubg-color); background: rgba(244, 67, 54, 0.08); }
+        .amt-ff { color: var(--ff-color); background: rgba(33, 150, 243, 0.08); }
+        .amt-bs { color: var(--bs-color); background: rgba(233, 30, 99, 0.08); }
+
+        /* ================= MARKETPLACE STYLES ================= */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border-color: var(--accent-color);
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .card-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .product-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .tag-roblox { color: var(--accent-color); }
+        .tag-cod { color: var(--cod-color); }
+        .tag-pubg { color: var(--pubg-color); }
+        .tag-ff { color: var(--ff-color); }
+        .tag-bs { color: var(--bs-color); }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .product-desc {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .robux-amount {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .usd-cost {
+            font-size: 13px;
+            color: var(--accent-color);
+            background: rgba(0, 230, 118, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .action-button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .buy-btn {
+            flex: 1;
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .buy-btn:hover {
+            opacity: 0.95;
+            box-shadow: 0 0 12px rgba(0, 230, 118, 0.3);
+        }
+
+        .fav-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 45px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .fav-btn.active {
+            color: #ffca28;
+            border-color: #ffca28;
+            background: rgba(255, 202, 40, 0.05);
+        }
+
+        .buy-btn.btn-cod { background-color: var(--cod-color); color: #000; }
+        .buy-btn.btn-pubg { background-color: var(--pubg-color); color: #fff; }
+        .buy-btn.btn-ff { background-color: var(--ff-color); color: #fff; }
+        .buy-btn.btn-bs { background-color: var(--bs-color); color: #fff; }
+
+        .profile-link-badge {
+            background: rgba(233, 30, 99, 0.08); 
+            border: 1px dashed rgba(233, 30, 99, 0.4); 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            font-size: 12px; 
+            word-break: break-all;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .profile-link-badge a {
+            color: #fff; 
+            text-decoration: none;
+        }
+
+        /* ================= NEW PROFILE & SECTIONS LAYOUT ================= */
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .profile-layout { grid-template-columns: 1fr; }
+        }
+
+        .profile-sidebar-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(45deg, var(--accent-color), var(--purple-points));
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .profile-nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .profile-sub-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-sub-btn.active, .profile-sub-btn:hover {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .profile-panel-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 450px;
+        }
+
+        .sub-panel {
+            display: none;
+        }
+
+        .sub-panel.active {
+            display: block;
+        }
+
+        /* Lists & Tables Formats */
+        .vault-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .vault-table th, .vault-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .vault-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .status-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-complete { background: rgba(0, 230, 118, 0.1); color: var(--accent-color); }
+        .status-pending { background: rgba(255, 152, 0, 0.1); color: var(--cod-color); }
+
+        /* Settings Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .save-settings-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .save-settings-btn:hover {
+            border-color: var(--accent-color);
+            background-color: rgba(0, 230, 118, 0.05);
+        }
+
+        /* Rewards & Point Management System CSS */
+        .rewards-banner {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.2), rgba(31, 35, 54, 1));
+            border: 1px solid rgba(156, 39, 176, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .point-conversion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .convert-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .convert-action-btn {
+            background-color: var(--purple-points);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .legal-scroller {
+            max-height: 350px;
+            overflow-y: auto;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .legal-scroller h4 {
+            color: #fff;
+            margin: 15px 0 5px 0;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 40px 0;
+            font-size: 14px;
+        }
+
+        .utils-btn {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Area -->
+    <nav class="navbar">
+        <div class="logo">RBXVault</div>
+        <div class="vault-status">
+            <span class="points-badge" id="nav-points-display">Balance: 4,500 VP</span>
+            <span class="balance-badge">Multi-Network System Core: Online</span>
+        </div>
+    </nav>
+
+    <!-- App Shell layout Structure -->
+    <div class="app-container">
+        
+        <!-- Navigation Menu -->
+        <aside class="sidebar">
+            <button class="nav-btn active" onclick="switchView('dashboard', this)">Dashboard</button>
+            <button class="nav-btn" onclick="switchView('marketplace', this)">Marketplace</button>
+            <button class="nav-btn" onclick="switchView('profile', this)">User Profile Hub</button>
+        </aside>
+
+        <!-- View Display Panels Frame -->
+        <main class="main-content">
+
+            <!-- VIEW: SYSTEM DASHBOARD -->
+            <section id="view-dashboard" class="view-panel active">
+                <h1>Global Asset Node</h1>
+
+                <div class="logic-flowcard">
+                    <h2>Cross-Platform Protocol Operation</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">RBXVault cross-interfaces globally with game server APIs via secure User IDs. The multi-asset index is permanently scaled to accurate competitive ratios:</p>
+                    <div class="flow-steps">
+                        <div class="step-item">
+                            <h4>1. Roblox Baseline Rate</h4>
+                            <p>Roblox asset algorithms operate continuously at a value of <strong>300 R$ per $2.50 USD</strong>.</p>
+                        </div>
+                        <div class="step-item">
+                            <h4>2. Multi-Game Extensions</h4>
+                            <p>COD, PUBG, Free Fire, and Blood Strike protocols match verified premium stock allocations directly.</p>
+                        </div>
+                        <div class="step-item">
+                            <h4>3. Direct UID Injection</h4>
+                            <p>Purchases pass instant handshakes to target server databases using your exact Player ID.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <h3>Roblox Global Reserve</h3>
+                        <div class="value" style="color: var(--accent-color);">842,400 R$</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>COD/PUBG Active Pool</h3>
+                        <div class="value" style="color: var(--cod-color);">620,000 Nodes</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Disbursed 24h</h3>
+                        <div class="value">94,120 Units</div>
+                    </div>
+                </div>
+
+                <div class="data-row">
+                    <div class="chart-container">
+                        <h2>Cross-Network Throughput Data</h2>
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+
+                    <div class="activity-container">
+                        <h2>Live Dispense Feed</h2>
+                        <div class="feed-box" id="live-activity-box"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: MARKETPLACE HUB -->
+            <section id="view-marketplace" class="view-panel">
+                <h1>Asset Acquisition Pools</h1>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Filter and choose specialized ecosystem allocation packs. Delivery processes immediately to your designated player handle.</p>
+                
+                <div class="filter-container">
+                    <button class="filter-btn active" onclick="filterMarketplace('all', this)">All Platforms</button>
+                    <button class="filter-btn" onclick="filterMarketplace('roblox', this)">Roblox</button>
+                    <button class="filter-btn" onclick="filterMarketplace('cod', this)">Call of Duty</button>
+                    <button class="filter-btn" onclick="filterMarketplace('pubg', this)">PUBG Mobile</button>
+                    <button class="filter-btn" onclick="filterMarketplace('freefire', this)">Free Fire</button>
+                    <button class="filter-btn" onclick="filterMarketplace('bloodstrike', this)">Blood Strike</button>
+                </div>
+
+                <div class="market-grid" id="product-grid-container">
+                    
+                    <!-- ROBLOX PACK -->
+                    <div class="product-card" data-category="roblox" id="prod-roblox-1">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-roblox">Roblox</div>
+                                <div class="product-title">Micro Core Allocation</div>
+                                <div class="product-desc">Standard entry level server pool distribution asset.</div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount">300 Robux </span>
+                                <span class="usd-cost">$2.50</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn" onclick="processPurchase('prod-roblox-1', '300 Robux', 2.50)">Buy Asset</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-roblox-1')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COD POINTS PACK -->
+                    <div class="product-card" data-category="cod" id="prod-cod-1">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-cod">Call of Duty</div>
+                                <div class="product-title">1,000 COD Points Block</div>
+                                <div class="product-desc">Premium node matrix injection for weapon loadout & store unlocks.</div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount" style="color: var(--cod-color);">1,000 CP</span>
+                                <span class="usd-cost">$7.49</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn btn-cod" onclick="processPurchase('prod-cod-1', '1,000 COD Points', 7.49)">Inject Points</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-cod-1')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COD BATTLE PASS -->
+                    <div class="product-card" data-category="cod" id="prod-cod-bp">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-cod">Call of Duty</div>
+                                <div class="product-title">Premium Battle Pass</div>
+                                <div class="product-desc">Direct activation voucher injected instantly to user game profile seasonal tracking.</div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount" style="color: var(--cod-color);">Battle Pass</span>
+                                <span class="usd-cost">$9.99</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn btn-cod" onclick="processPurchase('prod-cod-bp', 'COD Battle Pass Token', 9.99)">Deploy Pass</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-cod-bp')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PUBG MOBILE UC PACK -->
+                    <div class="product-card" data-category="pubg" id="prod-pubg-1">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-pubg">PUBG Mobile</div>
+                                <div class="product-title">660 Unknown Cash (UC)</div>
+                                <div class="product-desc">Instant automated account drop configuration package. Ready for Royale Pass crates.</div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount" style="color: var(--pubg-color);">660 UC</span>
+                                <span class="usd-cost">$7.99</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn btn-pubg" onclick="processPurchase('prod-pubg-1', '660 PUBG UC', 7.99)">Drop UC</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-pubg-1')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FREE FIRE DIAMONDS -->
+                    <div class="product-card" data-category="freefire" id="prod-ff-1">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-ff">Free Fire</div>
+                                <div class="product-title">1,080 Diamonds Drop</div>
+                                <div class="product-desc">Direct UID system connection diamond top-up database packet payload.</div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount" style="color: var(--ff-color);">1,080 Gems</span>
+                                <span class="usd-cost">$8.99</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn btn-ff" onclick="processPurchase('prod-ff-1', '1,080 Free Fire Diamonds', 8.99)">Transfer Diamonds</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-ff-1')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BLOOD STRIKE GOLD -->
+                    <div class="product-card" data-category="bloodstrike" id="prod-bs-1">
+                        <div class="card-body">
+                            <div>
+                                <div class="product-tag tag-bs">Blood Strike</div>
+                                <div class="product-title">1,300 Gold Tokens</div>
+                                <div class="product-desc">High-speed system core loading structure allocation for Blood Strike shop entries.</div>
+                                
+                                <div class="profile-link-badge">
+                                    <span style="color: var(--bs-color); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: 0.3px;">Target Profile Route</span>
+                                    <a href="https://share.google/YSI0uoQrQeyPvAIq6" target="_blank">share.google/YSI0uoQrQeyPvAIq6</a>
+                                </div>
+                            </div>
+                            <div class="price-row">
+                                <span class="robux-amount" style="color: var(--bs-color);">1,300 Gold</span>
+                                <span class="usd-cost">$9.50</span>
+                            </div>
+                            <div class="action-button-group">
+                                <button class="buy-btn btn-bs" onclick="processPurchase('prod-bs-1', '1,300 Blood Strike Gold', 9.50)">Load Gold Nodes</button>
+                                <button class="fav-btn" onclick="toggleFavorite('prod-bs-1')">★</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- VIEW: USER HUB PROFILE VIEW -->
+            <section id="view-profile" class="view-panel">
+                <h1>User Account Control</h1>
+                
+                <div class="profile-layout">
+                    <!-- Profile Controller Left Navigation Card -->
+                    <div class="profile-sidebar-card">
+                        <div>
+                            <div class="profile-avatar">U</div>
+                            <h2 style="justify-content: center; margin-top: 12px; margin-bottom: 2px;">VaultUser_2026</h2>
+                            <p style="color: var(--text-muted); font-size: 12px;">Verified Core Member</p>
+                        </div>
+                        
+                        <div class="profile-nav-menu">
+                            <button class="profile-sub-btn active" onclick="switchProfileTab('orders', this)">My Orders</button>
+                            <button class="profile-sub-btn" onclick="switchProfileTab('favourites', this)">Saved Favourites</button>
+                            <button class="profile-sub-btn" onclick="switchProfileTab('rewards', this)">Rewards & Point Utility</button>
+                            <button class="profile-sub-btn" onclick="switchProfileTab('settings', this)">Ecosystem Settings</button>
+                            <button class="profile-sub-btn" onclick="switchProfileTab('legal', this)">Legal Disclosures</button>
+                        </div>
+
+                        <button class="utils-btn" onclick="shareUserProfile()">Share Profile Node</button>
+                    </div>
+
+                    <!-- Dynamic Profile Right Panel Body Display -->
+                    <div class="profile-panel-content">
+                        
+                        <!-- TAB: ORDERS PANEL -->
+                        <div id="prof-orders" class="sub-panel active">
+                            <h2>Ecosystem Order Ledger</h2>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Real-time API tracking history of cross-network secure deployments to designated accounts.</p>
+                            <table class="vault-table">
+                                theme<thead>
+                                    <tr>
+                                        <th>Allocation Pack</th>
+                                        <th>Cost</th>
+                                        <th>Destination Route</th>
+                                        <th>Server Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <tr>
+                                        <td><strong>1,300 Blood Strike Gold</strong></td>
+                                        <td>$9.50</td>
+                                        <td><span style="font-size:11px; font-family: monospace;">share.google/YSI0uoQrQeyPvAIq6</span></td>
+                                        <td><span class="status-tag status-complete">Delivered</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>300 Robux Block</strong></td>
+                                        <td>$2.50</td>
+                                        <td><span style="font-size:11px; font-family: monospace;">UID_842215</span></td>
+                                        <td><span class="status-tag status-complete">Delivered</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- TAB: FAVOURITES PANEL -->
+                        <div id="prof-favourites" class="sub-panel">
+                            <h2>Saved Favourites Directory</h2>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Bookmarked server allocation assets for expedited execution tracking.</p>
+                            <div class="market-grid" id="favorites-grid-display">
+                                <!-- Populated dynamically by script tracking array -->
+                                <div class="empty-state">No marked assets found. Click the ★ icon on any marketplace item to view it here.</div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: REWARDS & POINTS TO GAME SYSTEM -->
+                        <div id="prof-rewards" class="sub-panel">
+                            <h2>Rewards & Points Utility</h2>
+                            <div class="rewards-banner">
+                                <div>
+                                    <h3 style="color:#fff; font-size: 18px; margin-bottom: 4px;">Vault Point Balance</h3>
+                                    <p style="color: rgba(255,255,255,0.7); font-size:13px;">Accumulate loyalty points directly through continuous API processing runs.</p>
+                                </div>
+                                <div style="font-size: 28px; font-weight: bold; color: #e040fb;" id="rewards-points-value">4,500 VP</div>
+                            </div>
+
+                            <h3 style="font-size: 15px; margin-bottom: 12px; font-weight: 600;">Spend Points Directly to Target Game Nodes</h3>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Convert loyalty metrics directly into secure platform database values at premium baseline conversion values.</p>
+                            
+                            <div class="point-conversion-grid">
+                                <div class="convert-box">
+                                    <div style="font-weight:700; font-size: 14px; color: var(--accent-color);">Roblox Server Net</div>
+                                    <div style="font-size:12px; color:var(--text-muted);">Spend 1,000 VP to receive:<br><strong>120 R$</strong></div>
+                                    <button class="convert-action-btn" onclick="spendPointsInGame('Roblox', 1000, '120 Robux')">Inject 120 R$</button>
+                                </div>
+                                <div class="convert-box">
+                                    <div style="font-weight:700; font-size: 14px; color: var(--bs-color);">Blood Strike Core</div>
+                                    <div style="font-size:12px; color:var(--text-muted);">Spend 1,500 VP to receive:<br><strong>200 Gold Tokens</strong></div>
+                                    <button class="convert-action-btn" style="background-color: var(--bs-color);" onclick="spendPointsInGame('Blood Strike', 1500, '200 Gold Tokens', 'https://share.google/YSI0uoQrQeyPvAIq6')">Inject 200 Gold</button>
+                                </div>
+                                <div class="convert-box">
+                                    <div style="font-weight:700; font-size: 14px; color: var(--cod-color);">COD Server Matrix</div>
+                                    <div style="font-size:12px; color:var(--text-muted);">Spend 2,000 VP to receive:<br><strong>250 CP</strong></div>
+                                    <button class="convert-action-btn" style="background-color: var(--cod-color); color:#000;" onclick="spendPointsInGame('Call of Duty', 2000, '250 CP')">Inject 250 CP</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: ECOSYSTEM SETTINGS -->
+                        <div id="prof-settings" class="sub-panel">
+                            <h2>Ecosystem Settings Configuration</h2>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Manage network delivery targets and automated transaction pipeline endpoints.</p>
+                            
+                            <div class="form-group">
+                                <label>Default Roblox Account / Username</label>
+                                <input type="text" class="form-control" value="UID_842215" placeholder="Enter Roblox Player Identity">
+                            </div>
+                            <div class="form-group">
+                                <label>Blood Strike Injection Mapping Path</label>
+                                <input type="text" class="form-control" style="color: var(--bs-color); font-weight:500;" value="https://share.google/YSI0uoQrQeyPvAIq6">
+                            </div>
+                            <div class="form-group">
+                                <label>Automated Processing Interface Protocol</label>
+                                <select class="form-control">
+                                    <option>Direct Server Handshake Mode (Fastest)</option>
+                                    <option>Proxy Shield Distributed System</option>
+                                </select>
+                            </div>
+                            <button class="save-settings-btn" onclick="alert('Configuration maps saved securely to system core storage profiles.')">Save Parameters</button>
+                        </div>
+
+                        <!-- TAB: LEGAL DISCLOSURES -->
+                        <div id="prof-legal" class="sub-panel">
+                            <h2>Legal Disclosures & Framework</h2>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Compliance guidelines governing distributed multi-asset database interfaces.</p>
+                            
+                            <div class="legal-scroller">
+                                <h4>1. Terminology & Core Scope</h4>
+                                <p>RBXVault serves as an automated platform routing matrix designed to simulate and dispatch third-party digital ecosystem vouchers and internal point tracking values across games safely via secure user identification endpoints.</p>
+                                
+                                <h4>2. Virtual Point Conversion Regulations</h4>
+                                <p>Vault Points (VP) are completely safe, proprietary promotional assets native to the RBXVault portal dashboard interface. Points possess zero explicit external transactional value outside the strict network architecture parameters detailed here.</p>
+                                
+                                <h4>3. Dynamic API Deliveries</h4>
+                                <p>All allocations processed through the marketplace are deployed immediately via cross-server handshakes. Users carry primary responsibility for confirming the validity of input targets before finalizing distribution sequences.</p>
+                                
+                                <h4>4. Privacy Compliance</h4>
+                                <p>Target verification data links, specifically user profile mappings and platform routing vectors, are safely managed under cryptographic transmission principles. No data strings are distributed to outside advertising channels.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Active Script Processing Logic Layers -->
+    <script>
+        // Track states inside memory structures
+        let userVaultPoints = "";
+        const savedFavoritesSet = new Set();
+        
+        // Tab Layout Panel Routing Handler
+        function switchView(viewId, targetButton) {
+            document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('view-' + viewId).classList.add('active');
+            targetButton.classList.add('active');
+        }
+
+        // Sub profile navigation menu tab controller 
+        function switchProfileTab(tabId, targetBtn) {
+            document.querySelectorAll('.sub-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.profile-sub-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('prof-' + tabId).classList.add('active');
+            targetBtn.classList.add('active');
+            
+            if (tabId === 'favourites') {
+                renderFavoritesList();
+            }
+        }
+
+        // Marketplace Core Category Filter Logic
+        function filterMarketplace(category, targetButton) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            targetButton.classList.add('active');
+
+            const items = document.querySelectorAll('.product-card');
+            items.forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Purchase Simulation Engine with Custom Target Profiling
+        function processPurchase(productId, assetName, price) {
+            let directInjectionHandle = "";
+            if (assetName.includes("Blood Strike")) {
+                directInjectionHandle = "6";
+            }
+            
+            const userHandle = prompt("Enter Target Player ID / UID / Profile URL for deployment injection:", directInjectionHandle);
+            if (userHandle && userHandle.trim() !== "") {
+                // Insert transaction cleanly inside ledger data matrix table
+                const tableBody = document.getElementById('orders-table-body');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${assetName}</strong></td>
+                    <td>$${price.toFixed(2)}</td>
+                    <td><span style="font-size:11px; font-family: monospace;">${userHandle}</span></td>
+                    <td><span class="status-tag status-complete">Delivered</span></td>
+                `;
+                tableBody.insertBefore(row, tableBody.firstChild);
+                alert(`Handshake Success: Distributing [${assetName}] directly to target profile destination: "${userHandle}". Tracking data sent to ledger.`);
+            }
+        }
+
+        // Bookmark Toggle Logic Tracking
+        function toggleFavorite(productId) {
+            const cardButton = document.querySelector(`#${productId} .fav-btn`);
+            if (savedFavoritesSet.has(productId)) {
+                savedFavoritesSet.delete(productId);
+                cardButton.classList.remove('active');
+            } else {
+                savedFavoritesSet.add(productId);
+                cardButton.classList.add('active');
+            }
+        }
+
+        // Render dynamic list inside profile bookmarks section cleanly
+        function renderFavoritesList() {
+            const displayContainer = document.getElementById('favorites-grid-display');
+            displayContainer.innerHTML = '';
+
+            if (savedFavoritesSet.size === 0) {
+                displayContainer.innerHTML = `<div class="empty-state">No marked assets found. Click the ★ icon on any marketplace item to view it here.</div>`;
+                return;
+            }
+
+            savedFavoritesSet.forEach(prodId => {
+                const originalCard = document.getElementById(prodId);
+                if (originalCard) {
+                    const clonedCard = originalCard.cloneNode(true);
+                    // Standardize events on cloned node profiles safely
+                    const buyBtn = clonedCard.querySelector('.buy-btn');
+                    const favBtn = clonedCard.querySelector('.fav-btn');
+                    
+                    // Maintain interactive capabilities inside cloned visual layouts
+                    favBtn.onclick = function() {
+                        toggleFavorite(prodId);
+                        renderFavoritesList();
+                    };
+                    
+                    // Recover specific event listener paths for processing actions
+                    const oldBuyClick = originalCard.querySelector('.buy-btn').getAttribute('onclick');
+                    buyBtn.setAttribute('onclick', oldBuyClick);
+                    
+                    displayContainer.appendChild(clonedCard);
+                }
+            });
+        }
+
+        // Spend rewards point handler algorithm logic structure
+        function spendPointsInGame(gameTitle, costValue, rewardsLabel, autoRoute = "") {
+            if (userVaultPoints < costValue) {
+                alert("Insufficient digital Vault Point balance to initiate conversion handshake pipeline.");
+                return;
+            }
+
+            const injectionTarget = prompt(`Confirm injection system vector destination route for [${rewardsLabel}]:`, autoRoute);
+            if (injectionTarget && injectionTarget.trim() !== "") {
+                userVaultPoints -= costValue;
+                
+                // Redraw values everywhere seamlessly across dashboard parameters
+                document.getElementById('nav-points-display').innerText = `Balance: ${userVaultPoints.toLocaleString()} VP`;
+                document.getElementById('rewards-points-value').innerText = `${userVaultPoints.toLocaleString()} VP`;
+                
+                // Inject directly inside live order tracking block table
+                const tableBody = document.getElementById('orders-table-body');
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${rewardsLabel} [Points Conversion]</strong></td>
+                    <td>${costValue} VP</td>
+                    <td><span style="font-size:11px; font-family: monospace;">${injectionTarget}</span></td>
+                    <td><span class="status-tag status-pending">Injected</span></td>
+                `;
+                tableBody.insertBefore(row, tableBody.firstChild);
+
+                alert(`Points Injected Successfully! Spent ${costValue} VP to stream [${rewardsLabel}] directly onto verified network path target: "${injectionTarget}".`);
+            }
+        }
+
+        // Public Share Link Engine
+        function shareUserProfile() {
+            const profileMockLink = "https://rbxvault.network/profile/user_2026";
+            navigator.clipboard.writeText(profileMockLink).then(() => {
+                alert("Ecosystem profile handshake link copied to clipboard storage successfully!");
+            }).catch(() => {
+                alert("Ecosystem Link: " + profileMockLink);
+            });
+        }
+
+        // ================= INSTANT MULTI-GAME NOTIFICATION SIMULATOR ENGINE =================
+        const mockUsers = ['AlphaDev', 'BloxBroker', 'User_804', 'Krypton', 'MatrixGuy', 'V_Linker', 'ZeroSignal', 'DeltaV', 'Hyperion', 'Striker_X', 'GhostOps', 'PubaKing'];
+        const distributionPacks = [
+            { label: '+300 R$', class: 'amt-roblox' },
+            { label: '+600 R$', class: 'amt-roblox' },
+            { label: '+1,000 CP', class: 'amt-cod' },
+            { label: 'Battle Pass', class: 'amt-cod' },
+            { label: '+660 UC', class: 'amt-pubg' },
+            { label: '+1,080 Gems', class: 'amt-ff' },
+            { label: '+1,300 Gold', class: 'amt-bs' }
+        ];
+
+        function insertInstantLiveMessage() {
+            const feedContainer = document.getElementById('live-activity-box');
+            if(!feedContainer) return;
+
+            const selectedUser = mockUsers[Math.floor(Math.random() * mockUsers.length)];
+            const chosenPack = distributionPacks[Math.floor(Math.random() * distributionPacks.length)];
+            
+            const cardElement = document.createElement('div');
+            cardElement.className = 'msg-card';
+            cardElement.innerHTML = `
+                <div>
+                    <div style="font-size:13px; font-weight:600;">${selectedUser}</div>
+                    <div style="color:var(--text-muted); font-size:12px;">Injected instantly via secure handle</div>
+                </div>
+                <div class="msg-amount ${chosenPack.class}" style="font-weight:700; font-size:13px; padding:3px 8px; border-radius:4px;">${chosenPack.label}</div>
+            `;
+
+            feedContainer.insertBefore(cardElement, feedContainer.firstChild);
+            if (feedContainer.children.length > 5) {
+                feedContainer.removeChild(feedContainer.lastChild);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            for(let i=0; i < 4; i++) { insertInstantLiveMessage(); }
+            setInterval(insertInstantLiveMessage, 2400);
+        });
+
+        // Chart.js Visualization Builder
+        document.addEventListener("DOMContentLoaded", () => {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['02:00', '06:00', '10:00', '14:00', '18:00', '22:00', 'Current'],
+                    datasets: [{
+                        label: 'Ecosystem Automated Transfer Events',
+                        data: [22000, 39000, 28500, 58000, 49000, 72000, 64120],
+                        borderColor: '#00e676',
+                        backgroundColor: 'rgba(0, 230, 118, 0.04)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#ffffff' } } },
+                    scales: {
+                        y: { grid: { color: '#2f364d' }, ticks: { color: '#8b949e' } },
+                        x: { grid: { color: '#2f364d' }, ticks: { color: '#8b949e' } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
